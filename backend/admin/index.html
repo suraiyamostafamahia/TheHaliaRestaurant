@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Coffee Shop</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Login Page */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #8B4513 0%, #654321 100%);
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-box h1 {
+            color: #8B4513;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #8B4513;
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: #654321;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #8B4513;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            color: #8B4513;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: #8B4513;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <h1>☕ Admin Login</h1>
+            <div id="loginError" class="error" style="display: none;"></div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+            <p style="margin-top: 20px; text-align: center; color: #666; font-size: 14px;">
+                Note: Use an account with "admin" in the email or admin@coffeeshop.com
+            </p>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="dashboard">
+        <div class="container">
+            <div class="header">
+                <h1>☕ Admin Dashboard</h1>
+                <button class="btn logout-btn" onclick="logout()">Logout</button>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <h3>Total Orders</h3>
+                    <div class="value" id="statOrders">-</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Revenue</h3>
+                    <div class="value" id="statRevenue">$0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Users</h3>
+                    <div class="value" id="statUsers">-</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Pending Orders</h3>
+                    <div class="value" id="statPending">-</div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('orders')">Orders</button>
+                <button class="tab" onclick="showTab('users')">Users</button>
+                <button class="tab" onclick="showTab('menu')">Menu</button>
+                <button class="tab" onclick="showTab('contacts')">Contacts</button>
+                <button class="tab" onclick="showTab('testimonials')">Testimonials</button>
+            </div>
+
+            <!-- Orders Tab -->
+            <div id="ordersTab" class="tab-content active">
+                <div class="table-container">
+                    <div class="loading" id="ordersLoading">Loading orders...</div>
+                    <table id="ordersTable" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>User</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Menu Tab -->
+            <div id="menuTab" class="tab-content">
+                <div class="table-container">
+                    <button class="btn btn-primary" onclick="showAddMenuModal()" style="margin-bottom: 20px;">Add Menu Item</button>
+                    <div class="loading" id="menuLoading">Loading menu...</div>
+                    <table id="menuTable" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Price</th>
+                                <th>Category</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="menuBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Contacts Tab -->
+            <div id="contactsTab" class="tab-content">
+                <div class="table-container">
+                    <div class="loading" id="contactsLoading">Loading contacts...</div>
+                    <table id="contactsTable" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Message</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="contactsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Users Tab -->
+            <div id="usersTab" class="tab-content">
+                <div class="table-container">
+                    <div class="loading" id="usersLoading">Loading users...</div>
+                    <table id="usersTable" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Address</th>
+                                <th>Registered</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Testimonials Tab -->
+            <div id="testimonialsTab" class="tab-content">
+                <div class="table-container">
+                    <button class="btn btn-primary" onclick="showAddTestimonialModal()" style="margin-bottom: 20px;">Add Testimonial</button>
+                    <div class="loading" id="testimonialsLoading">Loading testimonials...</div>
+                    <table id="testimonialsTable" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Rating</th>
+                                <th>Comment</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="testimonialsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content">
+            <h2>Order Details</h2>
+            <div id="orderDetails"></div>
+            <button class="btn btn-primary" onclick="closeModal('orderModal')" style="margin-top: 20px;">Close</button>
+        </div>
+    </div>
+
+    <div id="menuModal" class="modal">
+        <div class="modal-content">
+            <h2 id="menuModalTitle">Add Menu Item</h2>
+            <form id="menuForm">
+                <input type="hidden" id="menuId">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="menuName" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" id="menuDescription">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Price</label>
+                        <input type="number" step="0.01" id="menuPrice" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <input type="text" id="menuCategory">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Image URL</label>
+                    <input type="url" id="menuImage">
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="button" class="btn" onclick="closeModal('menuModal')" style="margin-left: 10px;">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="testimonialModal" class="modal">
+        <div class="modal-content">
+            <h2>Add Testimonial</h2>
+            <form id="testimonialForm">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="testimonialName" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Rating (1-5)</label>
+                        <input type="number" min="1" max="5" id="testimonialRating" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Image URL</label>
+                        <input type="url" id="testimonialImage">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Comment</label>
+                    <textarea id="testimonialComment" rows="4" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px;" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="button" class="btn" onclick="closeModal('testimonialModal')" style="margin-left: 10px;">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let token = localStorage.getItem('adminToken');
+        let currentTab = 'orders';
+
+        // Check if already logged in
+        if (token) {
+            checkAuth();
+        }
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+                if (data.token) {
+                    token = data.token;
+                    localStorage.setItem('adminToken', token);
+                    checkAuth();
+                } else {
+                    showError(data.error || 'Login failed');
+                }
+            } catch (error) {
+                showError('Connection error. Make sure backend is running.');
+            }
+        });
+
+        async function checkAuth() {
+            try {
+                const response = await fetch(`${API_URL}/user`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    showDashboard();
+                } else {
+                    logout();
+                }
+            } catch (error) {
+                logout();
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('loginError');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function showDashboard() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('dashboard').classList.add('active');
+            loadStats();
+            loadOrders();
+        }
+
+        function logout() {
+            token = null;
+            localStorage.removeItem('adminToken');
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('dashboard').classList.remove('active');
+        }
+
+        function showTab(tabName) {
+            currentTab = tabName;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabName + 'Tab').classList.add('active');
+
+            if (tabName === 'orders') loadOrders();
+            else if (tabName === 'users') loadUsers();
+            else if (tabName === 'menu') loadMenu();
+            else if (tabName === 'contacts') loadContacts();
+            else if (tabName === 'testimonials') loadTestimonials();
+        }
+
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_URL}/admin/stats`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const stats = await response.json();
+                document.getElementById('statOrders').textContent = stats.totalOrders;
+                document.getElementById('statRevenue').textContent = '$' + stats.totalRevenue.toFixed(2);
+                document.getElementById('statUsers').textContent = stats.totalUsers;
+                document.getElementById('statPending').textContent = stats.pendingOrders;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        async function loadOrders() {
+            document.getElementById('ordersLoading').style.display = 'block';
+            document.getElementById('ordersTable').style.display = 'none';
+            try {
+                const response = await fetch(`${API_URL}/admin/orders`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const orders = await response.json();
+                const tbody = document.getElementById('ordersBody');
+                tbody.innerHTML = orders.map(order => `
+                    <tr>
+                        <td>#${order.id}</td>
+                        <td>${order.user_name}<br><small>${order.user_email}</small></td>
+                        <td>$${parseFloat(order.total_amount).toFixed(2)}</td>
+                        <td><span style="padding: 4px 8px; background: #f0f0f0; border-radius: 4px;">${order.status}</span></td>
+                        <td>${new Date(order.created_at).toLocaleDateString()}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="viewOrder(${order.id})">View</button>
+                            <button class="btn btn-sm btn-success" onclick="updateOrderStatus(${order.id}, 'completed')">Complete</button>
+                        </td>
+                    </tr>
+                `).join('');
+                document.getElementById('ordersLoading').style.display = 'none';
+                document.getElementById('ordersTable').style.display = 'table';
+            } catch (error) {
+                document.getElementById('ordersLoading').textContent = 'Error loading orders';
+            }
+        }
+
+        async function viewOrder(orderId) {
+            try {
+                const response = await fetch(`${API_URL}/admin/orders/${orderId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const items = await response.json();
+                const order = items[0];
+                document.getElementById('orderDetails').innerHTML = `
+                    <p><strong>Order ID:</strong> #${order.id}</p>
+                    <p><strong>User:</strong> ${order.user_name} (${order.user_email})</p>
+                    <p><strong>Total:</strong> $${parseFloat(order.total_amount).toFixed(2)}</p>
+                    <p><strong>Status:</strong> ${order.status}</p>
+                    <p><strong>Date:</strong> ${new Date(order.created_at).toLocaleString()}</p>
+                    <h3 style="margin-top: 20px;">Items:</h3>
+                    <ul>
+                        ${items.map(item => `<li>${item.name} x${item.quantity} - $${parseFloat(item.price).toFixed(2)}</li>`).join('')}
+                    </ul>
+                `;
+                document.getElementById('orderModal').classList.add('active');
+            } catch (error) {
+                alert('Error loading order details');
+            }
+        }
+
+        async function updateOrderStatus(orderId, status) {
+            try {
+                const response = await fetch(`${API_URL}/admin/orders/${orderId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ status })
+                });
+                if (response.ok) {
+                    loadOrders();
+                    loadStats();
+                }
+            } catch (error) {
+                alert('Error updating order status');
+            }
+        }
+
+        async function loadMenu() {
+            document.getElementById('menuLoading').style.display = 'block';
+            document.getElementById('menuTable').style.display = 'none';
+            try {
+                const response = await fetch(`${API_URL}/admin/menu`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const menu = await response.json();
+                const tbody = document.getElementById('menuBody');
+                tbody.innerHTML = menu.map(item => `
+                    <tr>
+                        <td>${item.id}</td>
+                        <td>${item.name}</td>
+                        <td>$${parseFloat(item.price).toFixed(2)}</td>
+                        <td>${item.category || '-'}</td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="editMenu(${item.id})">Edit</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteMenu(${item.id})">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+                document.getElementById('menuLoading').style.display = 'none';
+                document.getElementById('menuTable').style.display = 'table';
+            } catch (error) {
+                document.getElementById('menuLoading').textContent = 'Error loading menu';
+            }
+        }
+
+        function showAddMenuModal() {
+            document.getElementById('menuForm').reset();
+            document.getElementById('menuId').value = '';
+            document.getElementById('menuModalTitle').textContent = 'Add Menu Item';
+            document.getElementById('menuModal').classList.add('active');
+        }
+
+        function editMenu(id) {
+            // Load menu item and populate form
+            fetch(`${API_URL}/admin/menu`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            })
+            .then(r => r.json())
+            .then(menu => {
+                const item = menu.find(m => m.id === id);
+                document.getElementById('menuId').value = item.id;
+                document.getElementById('menuName').value = item.name;
+                document.getElementById('menuDescription').value = item.description || '';
+                document.getElementById('menuPrice').value = item.price;
+                document.getElementById('menuCategory').value = item.category || '';
+                document.getElementById('menuImage').value = item.image || '';
+                document.getElementById('menuModalTitle').textContent = 'Edit Menu Item';
+                document.getElementById('menuModal').classList.add('active');
+            });
+        }
+
+        document.getElementById('menuForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('menuId').value;
+            const data = {
+                name: document.getElementById('menuName').value,
+                description: document.getElementById('menuDescription').value,
+                price: parseFloat(document.getElementById('menuPrice').value),
+                category: document.getElementById('menuCategory').value,
+                image: document.getElementById('menuImage').value
+            };
+
+            try {
+                const url = id ? `${API_URL}/admin/menu/${id}` : `${API_URL}/admin/menu`;
+                const method = id ? 'PUT' : 'POST';
+                const response = await fetch(url, {
+                    method,
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                if (response.ok) {
+                    closeModal('menuModal');
+                    loadMenu();
+                }
+            } catch (error) {
+                alert('Error saving menu item');
+            }
+        });
+
+        async function deleteMenu(id) {
+            if (!confirm('Are you sure you want to delete this menu item?')) return;
+            try {
+                const response = await fetch(`${API_URL}/admin/menu/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    loadMenu();
+                }
+            } catch (error) {
+                alert('Error deleting menu item');
+            }
+        }
+
+        async function loadUsers() {
+            document.getElementById('usersLoading').style.display = 'block';
+            document.getElementById('usersTable').style.display = 'none';
+            try {
+                const response = await fetch(`${API_URL}/admin/users`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const users = await response.json();
+                const tbody = document.getElementById('usersBody');
+                tbody.innerHTML = users.map(user => `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td>${user.name}</td>
+                        <td>${user.email}</td>
+                        <td>${user.phone || '-'}</td>
+                        <td>${user.address ? (user.address.substring(0, 30) + (user.address.length > 30 ? '...' : '')) : '-'}</td>
+                        <td>${new Date(user.created_at).toLocaleDateString()}</td>
+                    </tr>
+                `).join('');
+                document.getElementById('usersLoading').style.display = 'none';
+                document.getElementById('usersTable').style.display = 'table';
+            } catch (error) {
+                document.getElementById('usersLoading').textContent = 'Error loading users';
+            }
+        }
+
+        async function loadContacts() {
+            document.getElementById('contactsLoading').style.display = 'block';
+            document.getElementById('contactsTable').style.display = 'none';
+            try {
+                const response = await fetch(`${API_URL}/admin/contacts`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const contacts = await response.json();
+                const tbody = document.getElementById('contactsBody');
+                tbody.innerHTML = contacts.map(contact => `
+                    <tr>
+                        <td>${contact.id}</td>
+                        <td>${contact.name}</td>
+                        <td>${contact.email}</td>
+                        <td>${contact.message.substring(0, 50)}${contact.message.length > 50 ? '...' : ''}</td>
+                        <td>${new Date(contact.created_at).toLocaleDateString()}</td>
+                    </tr>
+                `).join('');
+                document.getElementById('contactsLoading').style.display = 'none';
+                document.getElementById('contactsTable').style.display = 'table';
+            } catch (error) {
+                document.getElementById('contactsLoading').textContent = 'Error loading contacts';
+            }
+        }
+
+        async function loadTestimonials() {
+            document.getElementById('testimonialsLoading').style.display = 'block';
+            document.getElementById('testimonialsTable').style.display = 'none';
+            try {
+                const response = await fetch(`${API_URL}/admin/testimonials`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const testimonials = await response.json();
+                const tbody = document.getElementById('testimonialsBody');
+                tbody.innerHTML = testimonials.map(test => `
+                    <tr>
+                        <td>${test.id}</td>
+                        <td>${test.name}</td>
+                        <td>${'★'.repeat(test.rating)}</td>
+                        <td>${test.comment.substring(0, 50)}${test.comment.length > 50 ? '...' : ''}</td>
+                        <td>
+                            <button class="btn btn-sm btn-danger" onclick="deleteTestimonial(${test.id})">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+                document.getElementById('testimonialsLoading').style.display = 'none';
+                document.getElementById('testimonialsTable').style.display = 'table';
+            } catch (error) {
+                document.getElementById('testimonialsLoading').textContent = 'Error loading testimonials';
+            }
+        }
+
+        function showAddTestimonialModal() {
+            document.getElementById('testimonialForm').reset();
+            document.getElementById('testimonialModal').classList.add('active');
+        }
+
+        document.getElementById('testimonialForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('testimonialName').value,
+                rating: parseInt(document.getElementById('testimonialRating').value),
+                comment: document.getElementById('testimonialComment').value,
+                image: document.getElementById('testimonialImage').value
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/admin/testimonials`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                if (response.ok) {
+                    closeModal('testimonialModal');
+                    loadTestimonials();
+                }
+            } catch (error) {
+                alert('Error adding testimonial');
+            }
+        });
+
+        async function deleteTestimonial(id) {
+            if (!confirm('Are you sure you want to delete this testimonial?')) return;
+            try {
+                const response = await fetch(`${API_URL}/admin/testimonials/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    loadTestimonials();
+                }
+            } catch (error) {
+                alert('Error deleting testimonial');
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+    </script>
+</body>
+</html>
+
